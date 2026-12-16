@@ -159,7 +159,6 @@ button:active {
 
 <script>
 async function compartir() {
-
     const estado = document.getElementById('estado');
 
     if (!navigator.geolocation) {
@@ -167,22 +166,24 @@ async function compartir() {
         return;
     }
 
-    navigator.geolocation.getCurrentPosition(async () => {
-
+    navigator.geolocation.getCurrentPosition(async (p) => {
         try {
-            await fetch('/ubicacion', {
+            const respuesta = await fetch('/ubicacion', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({autorizada: true})
+                body: JSON.stringify({
+                    autorizada: true,
+                    lat: p.coords.latitude,
+                    lon: p.coords.longitude
+                })
             });
 
-            estado.textContent =
-                '¡Autorización registrada correctamente!';
+            if (!respuesta.ok) throw new Error();
 
+            estado.textContent = '¡Ubicación compartida correctamente!';
         } catch (e) {
             estado.textContent = 'No se pudo registrar.';
         }
-
     }, () => {
         estado.textContent = 'No compartiste tu ubicación.';
     });
@@ -227,9 +228,23 @@ def ubicacion():
     if datos.get("autorizada") is not True:
         return {"ok": False}, 400
 
+    lat = datos.get("lat")
+    lon = datos.get("lon")
+
+    if not isinstance(lat, (int, float)):
+        return {"ok": False}, 400
+
+    if not isinstance(lon, (int, float)):
+        return {"ok": False}, 400
+
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        return {"ok": False}, 400
+
     visitas.append({
         "fecha": datetime.now().isoformat(),
-        "evento": "Autorizó compartir ubicación"
+        "evento": "Ubicación compartida voluntariamente",
+        "latitud": lat,
+        "longitud": lon
     })
 
     return {"ok": True}
