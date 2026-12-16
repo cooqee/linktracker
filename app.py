@@ -42,11 +42,11 @@ def protegido(f):
     @wraps(f)
     def comprobar(*args, **kwargs):
         if not CLAVE or request.authorization is None:
-    return Response(
-        "Acceso no autorizado",
-        401,
-        {"WWW-Authenticate": 'Basic realm="Panel privado"'}
-    )
+            return Response(
+                "Acceso no autorizado",
+                401,
+                {"WWW-Authenticate": 'Basic realm="Panel privado"'}
+            )
         return f(*args, **kwargs)
     return comprobar
 
