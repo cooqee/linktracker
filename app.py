@@ -1,4 +1,4 @@
-from flask import Flask, request, render_template_string
+from flask import Flask, request, render_template_string, Response
 from datetime import datetime
 from functools import wraps
 import os
@@ -42,9 +42,11 @@ def protegido(f):
     @wraps(f)
     def comprobar(*args, **kwargs):
         if not CLAVE or request.authorization is None:
-            return "Acceso no autorizado", 401
-        if request.authorization.password != CLAVE:
-            return "Acceso no autorizado", 401
+    return Response(
+        "Acceso no autorizado",
+        401,
+        {"WWW-Authenticate": 'Basic realm="Panel privado"'}
+    )
         return f(*args, **kwargs)
     return comprobar
 
